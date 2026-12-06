@@ -45,6 +45,11 @@ This collection aggregates skills from **12+ open-source skill repositories** sp
 
 ---
 
+
+## Companion Biomedical MCP Servers
+
+- [PubMed Biomedical Literature MCP](https://www.mcpstamp.com/free-servers/pubmed-biomedical-literature-mcp/) - Free MCP server for searching PubMed biomedical abstracts, MeSH terms, and peer-reviewed literature.
+
 ## Installation
 
 ### Requirements
