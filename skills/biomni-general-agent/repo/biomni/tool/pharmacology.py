@@ -8,6 +8,7 @@
 #
 # Provenance: Authenticated by MD BABU MIA
 
+import json
 import os
 import pickle
 import re
@@ -18,6 +19,34 @@ from difflib import get_close_matches
 
 import numpy as np
 import pandas as pd
+
+
+class _RestrictedUnpickler(pickle.Unpickler):
+    _ALLOWED_GLOBALS = frozenset(
+        {
+            ("numpy.core.multiarray", "scalar"),
+            ("numpy._core.multiarray", "scalar"),
+            ("numpy", "dtype"),
+        }
+    )
+
+    def find_class(self, module, name):
+        if (module, name) in self._ALLOWED_GLOBALS:
+            return super().find_class(module, name)
+        raise pickle.UnpicklingError(f"Disallowed pickle global: {module}.{name}")
+
+
+def _safe_pickle_load(path: str):
+    with open(path, "rb") as f:
+        return _RestrictedUnpickler(f).load()
+
+
+def _load_data_lake_table(data_lake_path: str, stem: str):
+    json_path = os.path.join(data_lake_path, f"{stem}.json")
+    if os.path.exists(json_path):
+        with open(json_path, encoding="utf-8") as f:
+            return json.load(f)
+    return _safe_pickle_load(os.path.join(data_lake_path, f"{stem}.pkl"))
 
 
 def run_diffdock_with_smiles(pdb_path, smiles_string, local_output_dir, gpu_device=0, use_gpu=True):
@@ -210,14 +239,8 @@ def retrieve_topk_repurposing_drugs_from_disease_txgnn(disease_name, data_lake_p
         return 1 / (1 + np.exp(-x))
 
     # Step 1: Load the mappings and prediction data from the provided paths
-    name_mapping_path = data_lake_path + "/txgnn_name_mapping.pkl"
-    result_path = data_lake_path + "/txgnn_prediction.pkl"
-
-    with open(name_mapping_path, "rb") as f:
-        mapping = pickle.load(f)
-
-    with open(result_path, "rb") as f:
-        result = pickle.load(f)
+    mapping = _load_data_lake_table(data_lake_path, "txgnn_name_mapping")
+    result = _load_data_lake_table(data_lake_path, "txgnn_prediction")
 
     # Step 2: Fuzzy match the disease name to find the closest match
     possible_diseases = result.keys()
@@ -2009,14 +2032,9 @@ def _load_ddinter_data(data_lake_path):
 
     # Load data
     try:
-        with open(drug_info_path, "rb") as f:
-            drug_info = pickle.load(f)
-
-        with open(interaction_path, "rb") as f:
-            interaction_matrix = pickle.load(f)
-
-        with open(mapping_path, "rb") as f:
-            name_mapping = pickle.load(f)
+        drug_info = _safe_pickle_load(drug_info_path)
+        interaction_matrix = _safe_pickle_load(interaction_path)
+        name_mapping = _safe_pickle_load(mapping_path)
 
         return drug_info, interaction_matrix, name_mapping
 
