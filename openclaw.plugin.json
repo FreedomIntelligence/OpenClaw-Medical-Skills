@@ -566,6 +566,7 @@
     "./skills/gwas-lookup",
     "./skills/gwas-prs",
     "./skills/health-trend-analyzer",
+    "./skills/healthvietnam-clinical-mcp",
     "./skills/hemoglobinopathy-analysis-agent",
     "./skills/hipaa-compliance",
     "./skills/histolab",

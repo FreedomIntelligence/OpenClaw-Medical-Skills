@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "healthvietnam": {
+      "baseUrl": "https://healthvietnam.com/mcp",
+      "headers": {
+        "User-Agent": "OpenClaw-Medical-Skills/healthvietnam-clinical-mcp"
+      }
+    }
+  },
+  "imports": []
+}
